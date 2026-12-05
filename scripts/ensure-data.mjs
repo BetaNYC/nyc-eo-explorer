@@ -41,7 +41,9 @@ async function needsRebuild() {
   }
 
   const builtAt = await mtime(MANIFEST);
-  for (const name of ["eo.json", "eo_pre1974.json", "supersession.json", "mentions.json"]) {
+  // supersession.json is deliberately absent: the edges now come from
+  // mentions.json (see the note in build-data.mjs), so its mtime says nothing.
+  for (const name of ["eo.json", "eo_pre1974.json", "mentions.json"]) {
     const p = join(CORPUS_DIR, name);
     if ((await mtime(p)) > builtAt) return `${name} changed upstream`;
   }

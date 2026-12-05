@@ -221,7 +221,7 @@ export function ensurePictures() {
         // The side-car has not run, or its manifest joined to nothing. Create
         // the table anyway, with the same schema, so nothing downstream has to
         // special-case an absent table -- the same move build-data.mjs makes
-        // for a missing supersession.json.
+        // for a missing mentions.json.
         await conn.query(`
           CREATE TABLE pictures AS
           SELECT NULL::VARCHAR AS eo_id, NULL::VARCHAR AS image,

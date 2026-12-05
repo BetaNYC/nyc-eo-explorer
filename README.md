@@ -69,7 +69,7 @@ rebuilt whenever the corpus changes upstream.
 | ---------------------------- | ------- | ------------------------------------------------- |
 | `eo_meta.parquet`            | ~80 KB  | One row per order: dates, mayor, title, flags     |
 | `eo_text.parquet`            | ~1.7 MB | The full text of every order (~9 MB, compressed)  |
-| `supersession_edges.parquet` | ~4 KB   | Which orders revoked or amended which             |
+| `supersession_edges.parquet` | ~6 KB   | Which orders revoked or amended which, both eras  |
 | `entity_mentions.parquet`    | ~230 KB | Where each agency is named, with exact offsets    |
 | `entities.parquet`           | ~100 KB | One row per agency: names, registry facts, counts |
 | `pictures.json`              | ~150 KB | Seals and signatures clipped out of the old scans |

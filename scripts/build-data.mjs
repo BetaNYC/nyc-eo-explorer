@@ -8,18 +8,20 @@
  *                           pipeline is still running. Same 23-field shape.
  *   pre1974_provenance.json - OPTIONAL. Sidecar keyed by eo_id, and the only
  *                           place the volume page numbers exist.
- *   supersession.json     - {edges: [...], dangling_citations: [...], ...}
  *   mentions.json         - OPTIONAL. lineage/run_scan.py output: where agency
  *                           names appear in each order, the registry record for
- *                           every agency matched, and the reorganization
- *                           sentences that create, rename or abolish them.
+ *                           every agency matched, the reorganization sentences
+ *                           that create, rename or abolish them, AND the
+ *                           order-to-order supersession edges.
  *
  * Writes (into public/data/):
  *   eo_meta.parquet            21 locked frontmatter fields + char_count +
  *                              source_page_start / source_pages /
  *                              source_page_total, no text
  *   eo_text.parquet            eo_id + full_text + full_text_raw (NULL when identical)
- *   supersession_edges.parquet flat {actor, target, verb, source, partial}
+ *   supersession_edges.parquet flat {actor, target, verb, source, partial}, from
+ *                              mentions.json's `order_edges` -- NOT from the
+ *                              older corpus/supersession.json; see below
  *   pictures.json              OPTIONAL input, always written: the Phase E
  *                              picture crops grouped by eo_id. Empty when the
  *                              side-car has not been run.
@@ -316,7 +318,6 @@ async function main(argv) {
   const eoJson = join(corpusDir, "eo.json");
   const pre1974Json = join(corpusDir, "eo_pre1974.json");
   const pageProvJson = join(corpusDir, "pre1974_provenance.json");
-  const supersessionJson = join(corpusDir, "supersession.json");
   const mentionsJson = join(corpusDir, "mentions.json");
 
   if (!existsSync(eoJson)) {
@@ -332,13 +333,15 @@ async function main(argv) {
   // Phase E is still running upstream; these appear and disappear. Optional by design.
   const hasPre1974 = existsSync(pre1974Json);
   const hasPageProv = existsSync(pageProvJson);
-  const hasSupersession = existsSync(supersessionJson);
   const hasMentions = existsSync(mentionsJson);
   log(`corpus:       ${corpusDir}`);
   log(`pre-1974:     ${hasPre1974 ? "present" : "absent (Phase E still running upstream)"}`);
   log(`page prov:    ${hasPageProv ? "present" : "absent"}`);
-  log(`supersession: ${hasSupersession ? "present" : "absent"}`);
   log(`mentions:     ${hasMentions ? "present" : "absent (run lineage/run_scan.py upstream)"}`);
+
+  // Read once, up here: it supplies BOTH the supersession edges and the agency
+  // tables, and at 7 MB it is not a file to parse twice.
+  const mentions = hasMentions ? JSON.parse(await readFile(mentionsJson, "utf8")) : null;
 
   await mkdir(OUT_DIR, { recursive: true });
 
@@ -555,11 +558,35 @@ async function main(argv) {
   // single group instead of the whole megabyte.
 
   // ---- supersession_edges.parquet ------------------------------------------
-  // The array columns on the record drop `verb` and `partial`; the edge list keeps them.
+  // Which order revokes, amends or supersedes which. The array columns on the
+  // record (`supersedes` / `superseded_by`) drop `verb` and `partial`; the edge
+  // list keeps them, which is why this is its own table.
+  //
+  // Taken from mentions.json's `order_edges` (lineage/citations.py upstream),
+  // NOT from the older corpus/supersession.json (scripts/run_supersede.py). The
+  // two passes do the same job -- the newer one was ported from the older -- and
+  // the newer one wins on both coverage and correctness:
+  //
+  //   * It reads BOTH corpora. supersession.json is computed over eo.json alone,
+  //     so every pre-1974 order had an empty "acts on" section no matter what it
+  //     cited: 63 of the edges here touch one, and 112 are new in total.
+  //   * It refuses to guess. A citation whose minted id is absent but whose stem
+  //     matches several held orders (1966-EO-019 alone covers 50) is recorded as
+  //     a `suffix-variant` dangle rather than pinned to one of them.
+  //
+  // The two edges the old pass had and this one does not were both defects.
+  // 2023-EO-030 cites "Executive Order No. 11, dated March 10, 2023" twice and
+  // nothing else; the old pass aimed that at 2022-EO-011, a real but unrelated
+  // order, where this one honestly dangles it as not-in-corpus. And 1976-EO-062
+  // amends EO 55 "to read as follows:" -- the word "revoked" is inside the quoted
+  // replacement clause, about a 1963 delegation -- so this pass carries that edge
+  // with the verb `amended`, which is what the order says.
+  //
+  // mentions.json also carries `order_dangles` and `extensions_skipped`. Neither
+  // is read here: nothing in the UI shows a citation that resolved to nothing.
   let edgeCount = 0;
-  if (hasSupersession) {
-    const parsed = JSON.parse(await readFile(supersessionJson, "utf8"));
-    const edges = parsed.edges ?? [];
+  if (hasMentions) {
+    const edges = mentions.order_edges ?? [];
     edgeCount = edges.length;
     const tmp = join(OUT_DIR, ".edges.tmp.json");
     await writeFile(tmp, JSON.stringify(edges));
@@ -599,7 +626,7 @@ async function main(argv) {
   let agencyEventCount = 0;
   let unresolvedEventCount = 0;
   if (hasMentions) {
-    const payload = JSON.parse(await readFile(mentionsJson, "utf8"));
+    const payload = mentions;
     assertNoPrefixCollision(payload.agencies ?? []);
 
     const rows = mentionRows(payload);
@@ -695,7 +722,7 @@ async function main(argv) {
   } else {
     // The tables exist either way, so the Parquet schema does not depend on
     // which optional inputs happened to be on disk -- the same move made above
-    // for page_prov and for the supersession edges.
+    // for page_prov and for the edge table above.
     await run(`
       COPY (SELECT * FROM (SELECT NULL::VARCHAR AS eo_id, NULL::VARCHAR AS entity_id,
                    NULL::VARCHAR AS kind, NULL::BOOLEAN AS ambiguous, NULL::INTEGER AS start,
