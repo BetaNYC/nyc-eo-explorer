@@ -7,6 +7,14 @@ This page lists the changes to the NYC Executive Orders explorer that a reader w
 
 To report a bug in this site or ask for a new feature, open an issue at https://github.com/BetaNYC/nyc-eo-explorer/issues.
 
+## 2026-12-05: Orders before 1974 now show which orders they revoke or amend
+
+- **Tags:** Data, Correction
+- **What changed:** When you open an order signed before 1974, the section that lists the orders it revokes or amends was always empty. It now shows them, which adds 112 links. We also removed a wrong link: 2023-EO-030 had linked to 2022-EO-011, an order it does not name. And 1976-EO-062 now shows that it amended Executive Order 55, not that it revoked it.
+- **If you used the old numbers:** If you took from this site that 2023-EO-030 revokes or amends 2022-EO-011, it does not. 2023-EO-030 cites an Executive Order No. 11 dated March 10, 2023, which is not in the corpus. If you took from this site that 1976-EO-062 revoked Executive Order 55, it amended it instead.
+- **Who it affects:** Anyone who followed the revoke and amend links between orders, mostly for orders before 1974.
+- **More detail:** [The change](https://github.com/BetaNYC/nyc-eo-explorer/commit/be6b3c5)
+
 ## 2026-11-12: A page that lists what has changed
 
 - **Tags:** Site
