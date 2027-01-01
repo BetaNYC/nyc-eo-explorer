@@ -75,7 +75,11 @@ function searchSource({ mode, parsed, filters }) {
 
   let from = "eo_meta m";
   let scoreSelect = "NULL AS score";
-  let orderBy = "m.year DESC, m.eo_id DESC";
+  // Newest signed first. An undated order has only its year, so the year leads
+  // and the order lands after the dated ones of that year, not after everything.
+  // eo_id breaks ties so paging is stable.
+  let orderBy =
+    "coalesce(year(m.date_signed), m.year) DESC, m.date_signed DESC NULLS LAST, m.eo_id DESC";
 
   if (needsText && mode === MODES.BM25) {
     const raw = [...parsed.phrases, ...parsed.terms].join(" ");

@@ -38,7 +38,7 @@ export default function Lightbox({ items, index, onIndex, onClose, onOpen }) {
 
   useEffect(() => {
     // showModal keeps Tab inside and makes the page behind inert.
-    dialogRef.current?.showModal();
+    if (!dialogRef.current?.open) dialogRef.current?.showModal();
   }, []);
 
   if (!item) return null;

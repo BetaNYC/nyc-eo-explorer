@@ -177,7 +177,7 @@ describe("buildPictureQuery", () => {
       parsed: noQuery,
       filters: {},
     });
-    expect(sql).toContain("ORDER BY m.year DESC, m.eo_id DESC, p.page, p.image");
+    expect(sql).toContain("m.date_signed DESC NULLS LAST, m.eo_id DESC, p.page, p.image");
   });
 
   it("keeps the bm25 parameter first even with a tag filter appended last", () => {

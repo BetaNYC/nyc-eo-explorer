@@ -31,8 +31,14 @@ jobs:
           live=$(curl -fsS --retry 3 "https://betanyc.github.io/nyc-eo-explorer/data/manifest.json?t=$(date +%s)" | jq -r '.corpus_commit // "none"')
           echo "corpus: $corpus"
           echo "live:   $live"
+          # A deploy in flight may be building this very commit, and starting
+          # another would cancel it. If it turns out older, the next check sees.
+          busy=$(gh run list --workflow deploy.yml --limit 50 --json status \
+            --jq 'map(select(.status != "completed")) | length')
           if [ "$corpus" = "$live" ]; then
             echo "The site is current."
+          elif [ "$busy" -gt 0 ]; then
+            echo "A deploy is already queued or running; leaving it alone."
           else
             gh workflow run deploy.yml --ref main
           fi

@@ -126,6 +126,43 @@ d("generated SQL against real DuckDB + real Parquet", () => {
     }
   });
 
+  it.each([
+    ["browse", MODES.SUBSTRING, "", {}],
+    ["exact", MODES.SUBSTRING, "housing", {}],
+    ["regex", MODES.REGEX, "admin[il1]strat", {}],
+    ["filter", MODES.SUBSTRING, "", { mayor: ["de Blasio"] }],
+  ])("lists newest signed first and pages without a gap: %s", async (_, mode, q, filters) => {
+    const args = { mode, parsed: parseQuery(q), filters };
+    const all = buildSearchQuery({ ...args, limit: 5000 });
+    const rows = await run(all.sql, all.params);
+    expect(rows.length).toBeGreaterThan(100);
+
+    const day = (r) => (r.date_signed ? String(r.date_signed) : "");
+    const year = (r) => Number(day(r).slice(0, 4) || r.year);
+    for (let i = 1; i < rows.length; i += 1) {
+      const [a, b] = [rows[i - 1], rows[i]];
+      expect(year(a)).toBeGreaterThanOrEqual(year(b));
+      // "" sorts below every date, so undated orders close out their year.
+      if (year(a) === year(b)) expect(day(a) >= day(b)).toBe(true);
+    }
+
+    const paged = [];
+    for (let offset = 0; offset < rows.length; offset += 50) {
+      const page = buildSearchQuery({ ...args, limit: 50, offset });
+      paged.push(...(await run(page.sql, page.params)));
+    }
+    expect(paged.map((r) => r.eo_id)).toEqual(rows.map((r) => r.eo_id));
+  });
+
+  it("puts the order the front page calls newest at the top of the list", async () => {
+    const q = buildSearchQuery({ mode: MODES.SUBSTRING, parsed: parseQuery(""), filters: {} });
+    const rows = await run(q.sql, q.params);
+    // Past any order misdated into the future, which the front page skips too.
+    const today = new Date().toISOString().slice(0, 10);
+    const first = rows.find((r) => String(r.date_signed) <= today);
+    expect(first.eo_id).toBe(MANIFEST.newest_order.eo_id);
+  });
+
   it("browses with no filters at all", async () => {
     const q = buildSearchQuery({ mode: MODES.SUBSTRING, parsed: parseQuery(""), filters: {} });
     const rows = await run(q.sql, q.params);

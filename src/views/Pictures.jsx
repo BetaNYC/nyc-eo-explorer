@@ -4,7 +4,7 @@ import HashLink from "../components/HashLink.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import { shortLabel } from "../data/labels.js";
 import { PICTURE_TAGS, cropUrl, onCropError, tagKey, tagLabel } from "../data/pictures.js";
-import { ensurePictures, ensureText, query } from "../duckdb/store.js";
+import { ensureFts, ensurePictures, ensureText, query } from "../duckdb/store.js";
 import { parseQuery } from "../search/parseQuery.js";
 import {
   MODES,
@@ -66,6 +66,8 @@ export default function Pictures({ state, filters, hasText, hasPictures, onOpen,
       try {
         await ensurePictures();
         if (searching) await ensureText();
+        // The ranking function exists only once its index is built.
+        if (searching && state.mode === MODES.BM25) await ensureFts();
         if (cancelled) return;
 
         const args = { mode: state.mode, parsed, filters: { ...filters, pictureTags } };

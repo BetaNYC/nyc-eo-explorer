@@ -215,7 +215,7 @@ h1 {
 .site-bar nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 20px;
+  gap: 0 16px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -265,7 +265,8 @@ h1 {
 }
 
 /* .js is added by nav.js, or by SiteHeader.jsx in the app. */
-@media (max-width: 860px) {
+/* 781px because nav.js, shared with other sites, closes the menu from 782px. */
+@media (max-width: 781px) {
   .site-bar.js .menu-btn {
     display: inline-flex;
   }

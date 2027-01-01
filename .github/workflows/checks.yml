@@ -1,8 +1,7 @@
 name: checks
 
-# Lint, build and every test, on pull requests. deploy.yml runs its tests before
-# the data exists, so the SQL tests skip themselves there; here the data is
-# built first and they run.
+# Lint, build and every test, on pull requests. The data is built first because
+# the SQL tests skip themselves without it.
 on:
   pull_request:
 

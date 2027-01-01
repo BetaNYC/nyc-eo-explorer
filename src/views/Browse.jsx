@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import HashLink from "../components/HashLink.jsx";
 import Snippet from "../components/Snippet.jsx";
 import { shortLabel } from "../data/labels.js";
-import { ensureText, query } from "../duckdb/store.js";
+import { ensureFts, ensureText, query } from "../duckdb/store.js";
 import { needles, parseQuery } from "../search/parseQuery.js";
 import { buildSnippet } from "../search/snippet.js";
 import { MODES, buildCountQuery, buildSearchQuery } from "../search/sql.js";
@@ -48,6 +48,8 @@ export default function Browse({ state, filters, hasText, onOpen }) {
         // Any query that joins eo_text must await it rather than trusting the
         // `hasText` prop, which is a render-time snapshot and can lag.
         if (searching) await ensureText();
+        // The ranking function exists only once its index is built.
+        if (searching && state.mode === MODES.BM25) await ensureFts();
         if (cancelled) return;
         const args = { mode: state.mode, parsed, filters, limit: PAGE, offset: page * PAGE };
         const q = buildSearchQuery(args);

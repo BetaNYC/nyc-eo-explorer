@@ -63,14 +63,14 @@ jobs:
 
       - run: npm ci
 
-      # Unit tests only; the SQL integration suite self-skips until the Parquet
-      # exists, which is the next step.
-      - run: npm test
-
       # Writes public/data/ and copies the crops into public/pics/. `prebuild`
       # would do this too, but running it as its own step makes a corpus problem
       # read as a corpus problem rather than as a build failure.
       - run: npm run data
+
+      # After the data, because the SQL tests skip themselves without it. A
+      # failure here keeps the last good site up.
+      - run: npm test
 
       - run: npm run build
         env:
