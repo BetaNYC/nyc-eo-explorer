@@ -28,16 +28,16 @@ const CLICK_GRACE = 220;
 
 /* The two hues already validated for this app in Analytics.jsx. A confirmed
    agency and a proposed one are a categorical pair, not a scale. */
-const C_REGISTRY = "#1f77b4";
-const C_PROPOSED = "#b8860b";
-const C_LINE = "#9a9a92";
-const C_TEXT = "#3d3d38";
-const C_MUTED = "#6d6d66";
+const C_REGISTRY = "var(--chart-1)";
+const C_PROPOSED = "var(--chart-2)";
+const C_LINE = "var(--line)";
+const C_TEXT = "var(--ink)";
+const C_MUTED = "var(--muted)";
 /* An agency that shares no order with everything already chosen. Still drawn,
    because where it sits and how strong it was are still true -- it just cannot
    be added without emptying the result. */
-const C_OUT = "#d6d6d0";
-const C_OUT_TEXT = "#a3a39c";
+const C_OUT = "var(--chart-off)";
+const C_OUT_TEXT = "var(--muted)";
 
 /* Wide, not square. The ring is round but the labels are not: a name hangs
    sideways off every node, and at 24 nodes the widest ones run 200px past the
@@ -194,11 +194,12 @@ export default function EgoGraph({
   }
 
   return (
-    <div className="chartwrap">
+    <div className="chartwrap graph">
       <svg
         className="egograph"
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-        role="img"
+        // A group, not an img: an img hides its contents, and the nodes are buttons.
+        role="group"
         aria-label={`Agencies named alongside ${center.display_name}`}
       >
         {/* Chords first, so no line is drawn over a node. */}
@@ -246,7 +247,7 @@ export default function EgoGraph({
           textAnchor="middle"
           fontSize="13"
           fontWeight="600"
-          fill="#ffffff"
+          fill="var(--chart-ink)"
         >
           {center.short_name ?? initials(center.display_name)}
         </text>

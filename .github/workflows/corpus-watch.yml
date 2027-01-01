@@ -1,0 +1,60 @@
+name: corpus watch
+
+# Rebuild the site when the corpus repo changes. Nothing tells this repo about a
+# push to BetaNYC/nyc-executive-orders, and being told would take a token in that
+# repo, so this looks instead: it compares the corpus's newest commit with the
+# one the live site says it was built from (data/manifest.json, corpus_commit)
+# and starts deploy.yml only when they differ.
+#
+# Its own workflow, not a schedule on deploy.yml: that one cancels a run in
+# progress, so a check that found nothing could kill a real deploy.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Deploy if the corpus moved or the last deploy failed
+        run: |
+          set -euo pipefail
+          corpus=$(git ls-remote https://github.com/BetaNYC/nyc-executive-orders.git HEAD | cut -f1)
+          test -n "$corpus"
+          live=$(curl -fsS --retry 3 "https://betanyc.github.io/nyc-eo-explorer/data/manifest.json?t=$(date +%s)" | jq -r '.corpus_commit // "none"')
+          echo "corpus: $corpus"
+          echo "live:   $live"
+          # A deploy in flight may be building this very commit, and starting
+          # another would cancel it. If it turns out older, the next check sees.
+          busy=$(gh run list --workflow deploy.yml --limit 50 --json status \
+            --jq 'map(select(.status != "completed")) | length')
+          # The newest finished run. A cancelled one was replaced by a newer run.
+          last=$(gh run list --workflow deploy.yml --branch main --limit 50 --json status,conclusion \
+            --jq 'map(select(.status == "completed" and .conclusion != "cancelled"))[0].conclusion // "none"')
+          echo "last deploy: $last"
+          if [ "$busy" -gt 0 ]; then
+            echo "A deploy is already queued or running; leaving it alone."
+          elif [ "$last" != "success" ] && [ "$last" != "none" ]; then
+            gh workflow run deploy.yml --ref main
+            # Nobody is mailed about a deploy this workflow started, so fail
+            # here: GitHub mails about a scheduled run that fails.
+            echo "::error::The last deploy ended in $last, so the live site may be out of date. Started another try. See the deploy runs in the Actions tab."
+            exit 1
+          elif [ "$corpus" = "$live" ]; then
+            echo "The site is current."
+          else
+            gh workflow run deploy.yml --ref main
+          fi
+
+      # GitHub turns off a schedule after 60 days without a commit in the repo.
+      # Enabling the workflow again is meant to restart that count.
+      - name: Keep the schedule on
+        if: always()
+        run: gh workflow enable corpus-watch.yml

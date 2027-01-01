@@ -34,6 +34,6 @@ jobs:
       # fix is to run the same command without --check and commit the result.
       - name: Check the built page is current
         run: >-
-          python3 scripts/whats_changed.py render WHATS-CHANGED.md --format page
-          --out public/whats-changed.html --site-name "NYC Executive Orders"
-          --home-url ./ --repo-url https://github.com/BetaNYC/nyc-eo-explorer --check
+          python3 scripts/whats_changed.py render WHATS-CHANGED.md --format fragment
+          --no-style --into public/whats-changed.html
+          --repo-url https://github.com/BetaNYC/nyc-eo-explorer --check

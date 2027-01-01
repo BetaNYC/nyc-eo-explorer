@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const FACETS = [
   { key: "mayor", label: "Mayor" },
   { key: "text_quality", label: "Text quality" },
@@ -5,6 +7,7 @@ const FACETS = [
 ];
 
 export default function FacetPanel({ state, counts, onChange, onClear }) {
+  const [startOpen] = useState(() => window.matchMedia("(min-width: 821px)").matches);
   const toggle = (key, value) => {
     const current = state[key] ?? [];
     const next = current.includes(value)
@@ -20,14 +23,19 @@ export default function FacetPanel({ state, counts, onChange, onClear }) {
     state.isEmergency !== null;
 
   return (
-    <div className="panel">
-      <h2>Filters</h2>
+    // Folded on a phone, where it would push the results three screens down.
+    // Read once: after that, open or closed is the reader's business.
+    <details className="panel filters" open={startOpen}>
+      <summary>
+        <h2>Filters</h2>
+      </summary>
 
-      <div className="facet">
+      <div className="facet" role="group" aria-label="Years">
         <h3>Years</h3>
         <div className="years">
           <input
             type="number"
+            aria-label="From year"
             placeholder="from"
             value={state.yearMin ?? ""}
             onChange={(e) =>
@@ -37,6 +45,7 @@ export default function FacetPanel({ state, counts, onChange, onClear }) {
           <span>–</span>
           <input
             type="number"
+            aria-label="To year"
             placeholder="to"
             value={state.yearMax ?? ""}
             onChange={(e) =>
@@ -46,7 +55,7 @@ export default function FacetPanel({ state, counts, onChange, onClear }) {
         </div>
       </div>
 
-      <div className="facet">
+      <div className="facet" role="group" aria-label="Kind">
         <h3>Kind</h3>
         {[
           { v: null, l: "All orders" },
@@ -66,7 +75,7 @@ export default function FacetPanel({ state, counts, onChange, onClear }) {
       </div>
 
       {FACETS.map(({ key, label }) => (
-        <div className="facet" key={key}>
+        <div className="facet" role="group" aria-label={label} key={key}>
           <h3>{label}</h3>
           {(counts[key] ?? []).map(({ value, n }) => (
             <label key={value}>
@@ -87,6 +96,6 @@ export default function FacetPanel({ state, counts, onChange, onClear }) {
           Clear all filters
         </button>
       ) : null}
-    </div>
+    </details>
   );
 }

@@ -329,6 +329,9 @@ export function ensureEntities() {
  * duckdb-wasm -- INSTALL fetches ~480 KB from extensions.duckdb.org at runtime.
  * The substring and regex modes need no extension and no network, which is why
  * they are the defaults and this is a deliberate user action.
+ *
+ * Resolves to whether the index is there. Never rejects: a caller that gets
+ * false searches another way.
  */
 let ftsPromise = null;
 export function ensureFts() {
@@ -342,11 +345,13 @@ export function ensureFts() {
         `PRAGMA create_fts_index('eo_text', 'eo_id', 'full_text', overwrite = 1)`
       );
       emit({ ftsState: "ready" });
+      return true;
     })().catch((err) => {
       // A failed index is not a failed app: the scan modes still work.
       console.warn("FTS unavailable:", err);
       emit({ ftsState: "unavailable" });
       ftsPromise = null;
+      return false;
     });
   }
   return ftsPromise;

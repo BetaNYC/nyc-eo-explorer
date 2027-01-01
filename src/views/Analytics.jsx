@@ -7,20 +7,19 @@ import {
   buildAgencyHistogramQuery,
 } from "../search/sql.js";
 
-/* Two-series categorical pair, validated with the dataviz palette script:
-   lightness band, chroma floor, CVD separation (worst adjacent ΔE 23.2 protan),
-   normal-vision separation (ΔE 27.3) and contrast vs surface all PASS. */
-const C_REGULAR = "#1f77b4";
-const C_EMERGENCY = "#b8860b";
+/* Two-series categorical pair, blue and amber. The values are in
+   public/betanyc/site.css, one set for light and one for dark. */
+const C_REGULAR = "var(--chart-1)";
+const C_EMERGENCY = "var(--chart-2)";
 
 /* text_quality is an ORDERED scale (clean → no-text), not identity, so it takes
    a sequential single-hue ramp light→dark rather than categorical hues. */
 const QUALITY_ORDER = ["clean", "minor-noise", "needs-review", "no-text"];
 const QUALITY_RAMP = {
-  clean: "#cfe3f1",
-  "minor-noise": "#92c0de",
-  "needs-review": "#4f95c6",
-  "no-text": "#1f77b4",
+  clean: "var(--q-1)",
+  "minor-noise": "var(--q-2)",
+  "needs-review": "var(--q-3)",
+  "no-text": "var(--q-4)",
 };
 
 export default function Analytics({ hasEntities = false }) {
@@ -104,7 +103,8 @@ export default function Analytics({ hasEntities = false }) {
 
   // Chart geometry. Columns are thin with a 2px surface gap, and the whole plot
   // scrolls horizontally rather than compressing 50+ years into the viewport.
-  const BAR = 14;
+  // 11px is what lets every year since 1946 fit the page on a desktop.
+  const BAR = 11;
   const GAP = 2;
   const H = 220;
   const PAD_L = 44;
@@ -115,7 +115,7 @@ export default function Analytics({ hasEntities = false }) {
   return (
     <>
       <div className="panel">
-        <p className="chart-title">Executive orders per year</p>
+        <h2 className="chart-title">Executive orders per year</h2>
         <p className="chart-note">
           Regular and emergency orders, {byYear[0]?.year}–{byYear[byYear.length - 1]?.year}.
           Emergency orders are renewed every few days during a declared emergency, which is why
@@ -138,11 +138,13 @@ export default function Analytics({ hasEntities = false }) {
         </div>
 
         {asTable ? (
-          <div className="chartwrap">
-            <table
-              className="kv"
-              style={{ display: "block", maxHeight: 360, overflow: "auto" }}
-            >
+          <div
+            className="chartwrap"
+            role="region"
+            aria-label="Executive orders per year"
+            tabIndex={0}
+          >
+            <table className="kv">
               <tbody>
                 <tr>
                   <th align="left">Year</th>
@@ -160,14 +162,19 @@ export default function Analytics({ hasEntities = false }) {
             </table>
           </div>
         ) : (
-          <div className="chartwrap">
+          <div
+            className="chartwrap"
+            role="region"
+            aria-label="Executive orders per year"
+            tabIndex={0}
+          >
             <svg width={width} height={H} role="img" aria-label="Executive orders per year">
               {[0, 0.5, 1].map((f) => {
                 const y = H - PAD_B - f * (H - PAD_B - 10);
                 return (
                   <g key={f}>
-                    <line x1={PAD_L} x2={width} y1={y} y2={y} stroke="#e6e6e1" />
-                    <text x={0} y={y + 4} fontSize="11" fill="#6d6d66">
+                    <line x1={PAD_L} x2={width} y1={y} y2={y} stroke="var(--line-soft)" />
+                    <text x={0} y={y + 4} fontSize="11" fill="var(--muted)">
                       {Math.round(f * maxYear)}
                     </text>
                   </g>
@@ -194,7 +201,7 @@ export default function Analytics({ hasEntities = false }) {
                         x={x + BAR / 2}
                         y={H - PAD_B + 14}
                         fontSize="11"
-                        fill="#6d6d66"
+                        fill="var(--muted)"
                         textAnchor="middle"
                       >
                         {r.year}
@@ -218,7 +225,7 @@ export default function Analytics({ hasEntities = false }) {
       ) : null}
 
       <div className="panel">
-        <p className="chart-title">Text quality</p>
+        <h2 className="chart-title">Text quality</h2>
         <p className="chart-note">
           How reliable the extracted text is. Everything before ~2002 is scanned images run
           through OCR, so a search that finds nothing may be a data-quality problem rather than
@@ -244,7 +251,7 @@ export default function Analytics({ hasEntities = false }) {
       </div>
 
       <div className="panel">
-        <p className="chart-title">Coverage</p>
+        <h2 className="chart-title">Coverage</h2>
         <p className="chart-note">
           What share of the {coverage.total.toLocaleString()} orders carry each field. Gaps here
           are documented, not hidden.
@@ -270,12 +277,12 @@ export default function Analytics({ hasEntities = false }) {
       </div>
 
       <div className="panel">
-        <p className="chart-title">Administrations</p>
+        <h2 className="chart-title">Administrations</h2>
         <div className="bars">
           {byMayor.map((r) => (
             <div className="barrow" key={r.mayor}>
               <span>{r.mayor}</span>
-              <span style={{ color: "#6d6d66", fontSize: 13 }}>
+              <span className="muted">
                 {r.from_year}–{r.to_year}
               </span>
               <span className="barval">{r.n.toLocaleString()}</span>
@@ -301,7 +308,7 @@ function AgencyHistogram({ data, err, asTable, onToggle }) {
   if (err) {
     return (
       <div className="panel">
-        <p className="chart-title">Agencies named per order</p>
+        <h2 className="chart-title">Agencies named per order</h2>
         <div className="status err">Could not load the agency counts: {String(err)}</div>
       </div>
     );
@@ -309,7 +316,7 @@ function AgencyHistogram({ data, err, asTable, onToggle }) {
   if (!data) {
     return (
       <div className="panel">
-        <p className="chart-title">Agencies named per order</p>
+        <h2 className="chart-title">Agencies named per order</h2>
         <div className="empty">Loading agency counts…</div>
       </div>
     );
@@ -337,7 +344,7 @@ function AgencyHistogram({ data, err, asTable, onToggle }) {
 
   return (
     <div className="panel">
-      <p className="chart-title">Agencies named per order</p>
+      <h2 className="chart-title">Agencies named per order</h2>
       <p className="chart-note">
         How many distinct agencies each of the {total.toLocaleString()} orders names, counted
         once per agency however often the order repeats the name. Confirmed and proposed names
@@ -357,8 +364,13 @@ function AgencyHistogram({ data, err, asTable, onToggle }) {
       </div>
 
       {asTable ? (
-        <div className="chartwrap">
-          <table className="kv" style={{ display: "block", maxHeight: 360, overflow: "auto" }}>
+        <div
+          className="chartwrap"
+          role="region"
+          aria-label="Agencies named per order"
+          tabIndex={0}
+        >
+          <table className="kv">
             <tbody>
               <tr>
                 <th align="left">Agencies named</th>
@@ -374,14 +386,19 @@ function AgencyHistogram({ data, err, asTable, onToggle }) {
           </table>
         </div>
       ) : (
-        <div className="chartwrap">
+        <div
+          className="chartwrap"
+          role="region"
+          aria-label="Agencies named per order"
+          tabIndex={0}
+        >
           <svg width={width} height={H} role="img" aria-label="Agencies named per order">
             {[0, 0.5, 1].map((f) => {
               const y = H - PAD_B - f * (H - PAD_B - 10);
               return (
                 <g key={f}>
-                  <line x1={PAD_L} x2={width} y1={y} y2={y} stroke="#e6e6e1" />
-                  <text x={0} y={y + 4} fontSize="11" fill="#6d6d66">
+                  <line x1={PAD_L} x2={width} y1={y} y2={y} stroke="var(--line-soft)" />
+                  <text x={0} y={y + 4} fontSize="11" fill="var(--muted)">
                     {Math.round(f * max)}
                   </text>
                 </g>
@@ -408,7 +425,7 @@ function AgencyHistogram({ data, err, asTable, onToggle }) {
                       x={x + BAR / 2}
                       y={H - PAD_B + 14}
                       fontSize="11"
-                      fill="#6d6d66"
+                      fill="var(--muted)"
                       textAnchor="middle"
                     >
                       {label(r.bucket)}
@@ -421,7 +438,7 @@ function AgencyHistogram({ data, err, asTable, onToggle }) {
               x={PAD_L + (columns.length * (BAR + GAP)) / 2}
               y={H - 10}
               fontSize="11"
-              fill="#6d6d66"
+              fill="var(--muted)"
               textAnchor="middle"
             >
               agencies named in one order

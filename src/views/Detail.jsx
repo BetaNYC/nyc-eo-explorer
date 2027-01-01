@@ -192,7 +192,7 @@ export default function Detail({ eoId, onOpen, onOpenEntity, onBack, backLabel }
         {backLabel ?? "← Back to results"}
       </button>
       <div className="panel">
-        <h2>{longLabel(row)}</h2>
+        <h1>{longLabel(row)}</h1>
         <p style={{ marginTop: 0, color: row.title ? undefined : "var(--muted)" }}>
           {row.title ?? <em>No title recorded</em>}
         </p>
@@ -390,7 +390,9 @@ export default function Detail({ eoId, onOpen, onOpenEntity, onBack, backLabel }
             // The raw view matters here: this is OCR output, and anyone checking
             // the transcription against the scan needs the characters as stored,
             // not a rendering of them. full_text_raw is the pre-cleanup text.
-            <pre className="fulltext">{text.full_text_raw ?? text.full_text}</pre>
+            <pre className="fulltext" tabIndex={0} role="region" aria-label="Full text">
+              {text.full_text_raw ?? text.full_text}
+            </pre>
           ) : textMode === TEXT_MARKED ? (
             // The scan records where each agency name sits in `full_text` and
             // proves `full_text[start:end] === text` for all 23,504 finds, so
@@ -400,7 +402,7 @@ export default function Detail({ eoId, onOpen, onOpenEntity, onBack, backLabel }
             // Not offered on the rendered view: that goes through marked and
             // DOMPurify, and lining character offsets up with its output would
             // mean injecting markup into untrusted scan text.
-            <pre className="fulltext">
+            <pre className="fulltext" tabIndex={0} role="region" aria-label="Full text">
               {marks.map((seg, i) =>
                 seg.marked ? (
                   <mark className="mark-agency" key={i} title={namesFor(seg.ids, agencies)}>
@@ -414,6 +416,9 @@ export default function Detail({ eoId, onOpen, onOpenEntity, onBack, backLabel }
           ) : (
             <div
               className="fulltext markdown"
+              tabIndex={0}
+              role="region"
+              aria-label="Full text"
               // Sanitized by DOMPurify in renderMarkdown -- the corpus contains
               // raw <table> HTML from the OCR pipeline, so it cannot be escaped
               // wholesale, and it is untrusted scan output, so it cannot be

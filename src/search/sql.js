@@ -6,6 +6,8 @@
  * O'Dwyer, and an apostrophe interpolated into SQL is a syntax error at best.
  */
 
+import { needles } from "./parseQuery.js";
+
 export const MODES = {
   SUBSTRING: "substring",
   REGEX: "regex",
@@ -71,14 +73,21 @@ export function buildFilters(filters = {}) {
  */
 function searchSource({ mode, parsed, filters }) {
   const { where, params } = buildFilters(filters);
-  const needsText = mode === MODES.BM25 || (parsed && !parsed.isEmpty);
+  const needsText = Boolean(parsed && !parsed.isEmpty);
+  // Ranking needs a word to rank by. With an empty box, or only -words, there is
+  // none, so those take the plain paths below: browse by date, or exclude.
+  const ranked = mode === MODES.BM25 && needsText && needles(parsed).length > 0;
 
   let from = "eo_meta m";
   let scoreSelect = "NULL AS score";
-  let orderBy = "m.year DESC, m.eo_id DESC";
+  // Newest signed first. An undated order has only its year, so the year leads
+  // and the order lands after the dated ones of that year, not after everything.
+  // eo_id breaks ties so paging is stable.
+  let orderBy =
+    "coalesce(year(m.date_signed), m.year) DESC, m.date_signed DESC NULLS LAST, m.eo_id DESC";
 
-  if (needsText && mode === MODES.BM25) {
-    const raw = [...parsed.phrases, ...parsed.terms].join(" ");
+  if (ranked) {
+    const raw = needles(parsed).join(" ");
     from = `(
       SELECT eo_id, fts_main_eo_text.match_bm25(eo_id, ?, conjunctive := 1) AS score
       FROM eo_text
