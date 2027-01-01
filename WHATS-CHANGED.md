@@ -10,7 +10,7 @@ To report a bug in this site or ask for a new feature, open an issue at https://
 ## 2027-01-01: New look, a dark version, and dates that show how new the data is
 
 - **Tags:** Site, Data
-- **What changed:** The explorer now looks like BetaNYC's other sites, and follows your device's light or dark setting. The front page shows the date of the newest order and the day the data was built. The list of orders now starts with the most recently signed; orders with no signing date come after the dated ones from the same year. The site now rebuilds itself when the corpus changes. On a phone, the filters start folded so the orders come first. Every old link still opens the same order.
+- **What changed:** The explorer now looks like BetaNYC's other sites, and follows your device's light or dark setting. The front page shows the date of the newest order and the day the data was built. The list of orders now starts with the most recently signed; orders with no signing date come after the dated ones from the same year. Relevance search works again; it had been showing an error instead of results. The site now rebuilds itself when the corpus changes. On a phone, the filters start folded so the orders come first. Every old link still opens the same order.
 - **More detail:** [The request](https://github.com/BetaNYC/nyc-eo-explorer/issues/3)
 
 ## 2026-12-05: The text of 680 scanned orders was read again

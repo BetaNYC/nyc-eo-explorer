@@ -67,10 +67,12 @@ export default function Pictures({ state, filters, hasText, hasPictures, onOpen,
         await ensurePictures();
         if (searching) await ensureText();
         // The ranking function exists only once its index is built.
-        if (searching && state.mode === MODES.BM25) await ensureFts();
+        // Without it, search exactly; the hint under the box says so.
+        const ranks = state.mode !== MODES.BM25 || !searching || (await ensureFts());
+        const mode = ranks ? state.mode : MODES.SUBSTRING;
         if (cancelled) return;
 
-        const args = { mode: state.mode, parsed, filters: { ...filters, pictureTags } };
+        const args = { mode, parsed, filters: { ...filters, pictureTags } };
         const q = buildPictureQuery({ ...args, limit });
         const c = buildPictureCountQuery(args);
         const t = buildPictureTagQuery(args);

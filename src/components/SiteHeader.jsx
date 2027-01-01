@@ -22,8 +22,14 @@ export default function SiteHeader({ tabs, current, onTab }) {
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (e) => !barRef.current?.contains(e.target) && setOpen(false);
+    const wide = window.matchMedia("(min-width: 782px)");
+    const onWide = (e) => e.matches && setOpen(false);
     document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
+    wide.addEventListener("change", onWide);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      wide.removeEventListener("change", onWide);
+    };
   }, [open]);
 
   const go = (view) => {

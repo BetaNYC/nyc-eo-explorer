@@ -154,6 +154,19 @@ d("generated SQL against real DuckDB + real Parquet", () => {
     expect(paged.map((r) => r.eo_id)).toEqual(rows.map((r) => r.eo_id));
   });
 
+  // No fts extension is loaded here, so a query that tried to rank would throw.
+  it.each(["", "-housing"])("answers Relevance with no word to rank by: %j", async (q) => {
+    const ask = async (build, mode) => {
+      const { sql, params } = build({ mode, parsed: parseQuery(q), filters: {} });
+      return run(sql, params);
+    };
+    for (const build of [buildSearchQuery, buildCountQuery, buildPictureQuery]) {
+      const rows = await ask(build, MODES.BM25);
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows).toEqual(await ask(build, MODES.SUBSTRING));
+    }
+  });
+
   it("puts the order the front page calls newest at the top of the list", async () => {
     const q = buildSearchQuery({ mode: MODES.SUBSTRING, parsed: parseQuery(""), filters: {} });
     const rows = await run(q.sql, q.params);

@@ -109,6 +109,17 @@ describe("buildSearchQuery", () => {
     expect(params[1]).toBe("Koch");
   });
 
+  it.each(["", "-housing"])("does not rank when there is no word to rank by: %j", (q) => {
+    const { sql, params } = buildSearchQuery({
+      mode: MODES.BM25,
+      parsed: parseQuery(q),
+      filters: {},
+    });
+    expect(sql).not.toContain("match_bm25");
+    expect(sql).toContain("m.date_signed DESC NULLS LAST");
+    expect(params).toEqual(q ? ["housing"] : []);
+  });
+
   it("breaks score ties on eo_id so paging is stable", () => {
     const { sql } = buildSearchQuery({
       mode: MODES.BM25,

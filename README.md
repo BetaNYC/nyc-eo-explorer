@@ -121,8 +121,9 @@ instead.
 | **Relevance**       | BM25 ranking via DuckDB's full-text search | Opt-in; downloads ~480 KB |
 
 Relevance needs an extension that isn't built into duckdb-wasm, so selecting it
-fetches one at runtime. If that fails, search falls back to the other two modes
-rather than breaking.
+fetches one at runtime. If that fails, the search runs as Exact instead and the
+line under the box says so. With nothing typed there is nothing to rank, so the list stays
+in date order.
 
 ### Reading an order
 
@@ -321,4 +322,5 @@ Questions about our approach: hello@beta.nyc.
 The underlying executive orders are public records of the City of New York; these licenses cover this tooling and the compilation it reads.
 
 ## A note on sources
+
 Documents shown here are reproductions of public records, retrieved from official City sources and the [Internet Archive](https://archive.org) under its access guidelines. Text of the oldest orders is OCR output — faithful to the scan, not perfected — and is not legal advice; verify against the source PDF, which every record links to.

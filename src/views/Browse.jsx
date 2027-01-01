@@ -49,9 +49,11 @@ export default function Browse({ state, filters, hasText, onOpen }) {
         // `hasText` prop, which is a render-time snapshot and can lag.
         if (searching) await ensureText();
         // The ranking function exists only once its index is built.
-        if (searching && state.mode === MODES.BM25) await ensureFts();
+        // Without it, search exactly; the hint under the box says so.
+        const ranks = state.mode !== MODES.BM25 || !searching || (await ensureFts());
+        const mode = ranks ? state.mode : MODES.SUBSTRING;
         if (cancelled) return;
-        const args = { mode: state.mode, parsed, filters, limit: PAGE, offset: page * PAGE };
+        const args = { mode, parsed, filters, limit: PAGE, offset: page * PAGE };
         const q = buildSearchQuery(args);
         const c = buildCountQuery(args);
         const [resultRows, countRows] = await Promise.all([
@@ -73,7 +75,7 @@ export default function Browse({ state, filters, hasText, onOpen }) {
             ids
           );
           if (cancelled) return;
-          const stemTolerant = state.mode === MODES.BM25;
+          const stemTolerant = mode === MODES.BM25;
           const map = {};
           for (const t of texts) {
             map[t.eo_id] = buildSnippet(t.full_text, needles(parsed), { stemTolerant });

@@ -446,7 +446,9 @@ function SearchBar({ inputRef, state, engine, update, setMode, placeholder }) {
           ? 'Exact — finds the characters you type. Use "quotes" for phrases and -word to exclude. Works on rough OCR.'
           : state.mode === MODES.REGEX
             ? "Regex — a regular expression over the raw text, e.g. admin[il1]strat[il1]on to work around OCR errors."
-            : "Relevance — ranks by word importance and ignores common words. Best on clean, modern text."}
+            : engine.ftsState === "unavailable"
+              ? "Relevance could not load, so this is an Exact search. Reload the page to try again."
+              : "Relevance — ranks by word importance and ignores common words. Best on clean, modern text."}
       </p>
     </>
   );
