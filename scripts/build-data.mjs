@@ -763,6 +763,15 @@ async function main(argv) {
     await (await conn.runAndReadAll("SELECT min(year), max(year) FROM raw")).getRows()
   )[0];
 
+  // The front page says how new the data is. A date in the future is a misread
+  // one, and must not be announced as the newest order.
+  const [newest] = await (
+    await conn.runAndReadAll(`
+      SELECT eo_id, strftime(TRY_CAST(date_signed AS DATE), '%Y-%m-%d') AS date_signed
+      FROM raw WHERE TRY_CAST(date_signed AS DATE) <= current_date
+      ORDER BY date_signed DESC, eo_id DESC LIMIT 1`)
+  ).getRowObjects();
+
   const manifest = {
     generated_at: new Date().toISOString(),
     generator: "scripts/build-data.mjs",
@@ -771,6 +780,10 @@ async function main(argv) {
     // no reason to publish someone's home directory to do it.
     corpus_dir: basename(corpusDir),
     schema_version: 1,
+    // The corpus commit this was built from, set by deploy.yml. corpus-watch.yml
+    // compares it with the corpus repo to decide whether to rebuild.
+    corpus_commit: process.env.CORPUS_SHA || null,
+    newest_order: newest ?? null,
     record_count: total,
     edge_count: edgeCount,
     includes_pre1974: hasPre1974,

@@ -276,12 +276,12 @@ export default function Entity({
       </button>
 
       <div className="panel">
-        <h2>
+        <h1>
           {row.display_name}{" "}
           <span className={kindClass(row.kind)} title={KIND_TITLE[row.kind]}>
             {KIND_LABEL[row.kind]}
           </span>
-        </h2>
+        </h1>
 
         {proposed ? (
           <p className="chart-note">
@@ -416,7 +416,7 @@ export default function Entity({
       ) : null}
 
       <div className="panel">
-        <p className="chart-title">Named alongside</p>
+        <h2 className="chart-title">Named alongside</h2>
         <p className="chart-note">
           {ranking === RANKINGS.AFFINITY
             ? "Of every order naming either agency, the share that names both. Ranked this " +
@@ -620,7 +620,7 @@ function YearStrip({ years }) {
   for (let y = first; y <= last; y += 1) span.push(byYear.get(y) ?? { year: y, n: 0 });
 
   const max = Math.max(...span.map((y) => y.n), 1);
-  const BAR = 14;
+  const BAR = 11;
   const GAP = 2;
   const H = 168;
   const PAD_B = 52;
@@ -639,28 +639,28 @@ function YearStrip({ years }) {
   });
 
   return (
-    <div className="chartwrap">
+    <div className="chartwrap" role="region" aria-label="Orders by year" tabIndex={0}>
       <svg
         width={width}
         height={H}
         role="img"
         aria-label={`Orders naming this agency each year, ${first} to ${last}`}
       >
-        <line x1={0} x2={width} y1={H - PAD_B} y2={H - PAD_B} stroke="#e6e6e1" />
+        <line x1={0} x2={width} y1={H - PAD_B} y2={H - PAD_B} stroke="var(--line-soft)" />
         {span.map((y, i) => {
           const h = (y.n / max) * (H - PAD_B - 10);
           return (
             <g key={y.year}>
               <title>{`${y.year}: ${y.n} ${y.n === 1 ? "order" : "orders"}`}</title>
               {h > 0 ? (
-                <rect x={x(i)} y={H - PAD_B - h} width={BAR} height={h} rx="2" fill="#1f77b4" />
+                <rect x={x(i)} y={H - PAD_B - h} width={BAR} height={h} rx="2" fill="var(--chart-1)" />
               ) : null}
               {y.year % 10 === 0 ? (
                 <text
                   x={x(i) + BAR / 2}
                   y={H - PAD_B + 14}
                   fontSize="11"
-                  fill="#6d6d66"
+                  fill="var(--muted)"
                   textAnchor="middle"
                 >
                   {y.year}
@@ -685,14 +685,14 @@ function YearStrip({ years }) {
                 width={Math.max(2, right - left - 2)}
                 height={6}
                 rx="3"
-                fill="#c9c9c2"
+                fill="var(--line)"
               />
               {room ? (
                 <text
                   x={(left + right) / 2}
                   y={H - PAD_B + 42}
                   fontSize="11"
-                  fill="#6d6d66"
+                  fill="var(--muted)"
                   textAnchor="middle"
                 >
                   {b.mayor}
@@ -719,7 +719,7 @@ function Lineage({ events, row, entityId, onOpen, onOpenEo }) {
   const unresolved = Number(getManifest()?.unresolved_event_count ?? 0);
   return (
     <div className="panel">
-      <p className="chart-title">Lineage</p>
+      <h2 className="chart-title">Lineage</h2>
       <p className="chart-note">
         Sentences in the orders that establish, rename, transfer, merge or abolish this body.
         Matched by pattern, and nobody has reviewed them — the sentence is printed under each
@@ -788,7 +788,7 @@ function Lineage({ events, row, entityId, onOpen, onOpenEo }) {
 function Contains({ events, onOpen, onOpenEo }) {
   return (
     <div className="panel">
-      <p className="chart-title">Contains</p>
+      <h2 className="chart-title">Contains</h2>
       <p className="chart-note">
         Bodies an order established or continued INSIDE this one. Containment, not
         succession — none of these is a rename, and none of them appears in the chain

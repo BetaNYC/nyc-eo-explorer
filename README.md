@@ -21,6 +21,20 @@ whole thing is published as a static directory. Everything the page needs is ser
 from Pages except the scanned source PDFs, which are 1.1 GB of git-LFS files and are
 read cross-origin instead — see "The source PDFs, side by side" below.
 
+**It rebuilds itself when the corpus changes.** Every six hours
+[`corpus-watch.yml`](.github/workflows/corpus-watch.yml) compares the corpus repo's newest
+commit with the `corpus_commit` in the live `data/manifest.json`, and starts a deploy only
+when they differ.
+
+**The look** is BetaNYC's: colors, fonts, header and footer live in
+[`public/betanyc/`](public/betanyc/README.md), shared by the app and `whats-changed.html`.
+After editing `WHATS-CHANGED.md`, rebuild that page's list:
+
+```bash
+python3 scripts/whats_changed.py render WHATS-CHANGED.md --format fragment --no-style \
+  --into public/whats-changed.html --repo-url https://github.com/BetaNYC/nyc-eo-explorer
+```
+
 ## Requirements
 
 - **Node ≥ 20**

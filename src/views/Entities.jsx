@@ -86,10 +86,11 @@ export default function Entities({ state, onOpen, onChange }) {
   if (err) return <div className="status err">Could not load the agencies: {String(err)}</div>;
 
   return (
-    <>
+    <div className="index">
       <div className="searchbar">
         <input
           type="search"
+          aria-label="Find an agency by name, acronym or former name"
           placeholder="Find an agency by name, acronym or former name…"
           value={q}
           onChange={(e) => onChange({ entity_q: e.target.value })}
@@ -181,7 +182,7 @@ export default function Entities({ state, onOpen, onChange }) {
           </p>
           {rows.map((r) => (
             <article className="result" key={r.entity_id}>
-              <h3>
+              <h2>
                 <HashLink href={`#entity=${r.entity_id}`} onOpen={() => onOpen(r.entity_id)}>
                   {r.display_name}
                 </HashLink>
@@ -189,7 +190,7 @@ export default function Entities({ state, onOpen, onChange }) {
                 <span className={kindClass(r.kind)} title={KIND_TITLE[r.kind]}>
                   {KIND_LABEL[r.kind]}
                 </span>
-              </h3>
+              </h2>
               <p className="meta">
                 {r.eo_count.toLocaleString()} orders · {r.mention_count.toLocaleString()}{" "}
                 mentions · {r.first_year}–{r.last_year}
@@ -211,7 +212,7 @@ export default function Entities({ state, onOpen, onChange }) {
           ) : null}
         </>
       )}
-    </>
+    </div>
   );
 }
 

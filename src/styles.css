@@ -1,39 +1,6 @@
-/* Design tokens carried over from the sibling repo's qa-ui, so the two apps
-   read as one project. Chart colors validated with the dataviz palette script:
-   #1f77b4 / #b8860b pass lightness, chroma, CVD separation, normal-vision
-   separation and contrast on this surface. */
-:root {
-  --bg: #f6f6f4;
-  --panel: #fff;
-  --line: #dcdcd6;
-  --ink: #1e1e1c;
-  --muted: #6d6d66;
-  --accent: #1f77b4;
-  --accent-soft: #e3eef7;
-  --ok: #2e7d54;
-  --skip: #b8860b;
-  --error: #c0392b;
-  --mark: #fdf0c4;
-  color-scheme: light;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.5;
-}
+/* The app's own parts. Colors, fonts, the header and the footer come from
+   public/betanyc/site.css, which whats-changed.html shares; nothing here names
+   a color. Cards are 1px #949494 with square corners, per BetaNYC's brand. */
 
 button,
 input,
@@ -50,80 +17,35 @@ select {
   flex-direction: column;
 }
 
-.topbar {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 12px 20px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
+main {
+  flex: 1;
+  width: 100%;
 }
 
-.topbar h1 {
-  font-size: 17px;
+main:focus {
+  outline: none;
+}
+
+.pagehead {
+  padding-top: var(--nys-space-300);
+}
+
+.pagehead .sub {
   margin: 0;
-  font-weight: 650;
-}
-
-.topbar .sub {
   color: var(--muted);
-  font-size: 13px;
-}
-
-.tabs {
-  margin-left: auto;
-  display: flex;
-  gap: 4px;
-}
-
-.tabs button {
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 5px 12px;
-  cursor: pointer;
-  color: var(--muted);
-}
-
-.tabs button[aria-current="page"] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
-  padding: 4px 20px;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-}
-
-/* 44px tall targets, per BetaNYC's accessibility standard. */
-.site-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink);
-  text-decoration: underline;
+  font-size: 15px;
 }
 
 .main {
-  flex: 1;
   display: flex;
-  gap: 20px;
-  padding: 20px;
+  gap: 24px;
+  padding: 24px 0;
   align-items: flex-start;
 }
 
 .rail {
-  width: 260px;
+  width: 270px;
   flex: none;
-  position: sticky;
-  top: 20px;
 }
 
 .content {
@@ -134,18 +56,24 @@ select {
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 14px 16px;
   margin-bottom: 16px;
 }
 
 .panel h2 {
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  font-size: 20px;
   margin: 0 0 10px;
-  font-weight: 650;
+}
+
+/* One size for every control. 44px is BetaNYC's smallest target. */
+button,
+.searchbar input,
+.years input,
+.minorders input,
+.pdfnav input {
+  min-height: 44px;
+  border-radius: 0;
 }
 
 /* ---------- search ---------- */
@@ -159,24 +87,20 @@ select {
 
 .searchbar input[type="search"] {
   flex: 1;
-  min-width: 240px;
-  padding: 9px 12px;
+  min-width: min(240px, 100%);
+  padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 7px;
   background: var(--panel);
-}
-
-.searchbar input[type="search"]:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
 }
 
 .modes {
   display: flex;
   border: 1px solid var(--line);
-  border-radius: 7px;
-  overflow: hidden;
   background: var(--panel);
+}
+
+.modes button:focus-visible {
+  outline-offset: -3px;
 }
 
 .modes button {
@@ -199,44 +123,87 @@ select {
 }
 
 .modes button:disabled {
-  opacity: 0.5;
+  text-decoration: line-through;
   cursor: not-allowed;
 }
 
 .hint {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   margin: -6px 0 14px;
 }
 
 /* ---------- facets ---------- */
 
+.filters summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.filters summary::-webkit-details-marker {
+  display: none;
+}
+
+.filters summary::after {
+  content: "+";
+  color: var(--accent);
+  font: 700 24px/1 var(--font-head);
+}
+
+.filters[open] summary::after {
+  content: "\2212";
+}
+
+.filters summary h2 {
+  margin: 0;
+}
+
+.filters .facet:first-of-type {
+  margin-top: 8px;
+}
+
 .facet {
   margin-bottom: 16px;
 }
 
 .facet h3 {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin: 0 0 6px;
+  font-size: 16px;
+  margin: 0 0 4px;
 }
 
 .facet label {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 2px 0;
+  min-height: 32px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
+}
+
+.facet input[type="checkbox"],
+.facet input[type="radio"] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .facet label {
+    min-height: 44px;
+  }
 }
 
 .facet label .n {
   margin-left: auto;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .years {
@@ -246,16 +213,17 @@ select {
 }
 
 .years input {
-  width: 72px;
+  width: 88px;
+  background: var(--panel);
   padding: 5px 7px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .clear {
   background: none;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   padding: 5px 10px;
   cursor: pointer;
   color: var(--muted);
@@ -270,13 +238,13 @@ select {
   gap: 10px;
   margin-bottom: 10px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .result {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 12px 14px;
   margin-bottom: 8px;
 }
@@ -289,14 +257,21 @@ select {
 }
 
 .result a.id {
-  font-weight: 650;
-  color: var(--accent);
-  text-decoration: none;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.result a.id:hover {
-  text-decoration: underline;
+.result :is(h2, h3) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 17px;
+  margin: 0;
+}
+
+.result p {
+  margin-bottom: 0;
 }
 
 .result .title {
@@ -311,20 +286,20 @@ select {
 
 .result .meta {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 14px;
   margin-top: 3px;
 }
 
 .snippet {
   margin-top: 7px;
-  font-size: 13.5px;
-  color: #3a3a36;
+  font-size: 14px;
+  color: var(--ink);
   line-height: 1.55;
 }
 
 mark {
   background: var(--mark);
-  color: inherit;
+  color: var(--mark-ink);
   border-radius: 2px;
   padding: 0 1px;
 }
@@ -342,11 +317,11 @@ mark {
 .kv .muted {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .badge {
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 7px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -372,18 +347,13 @@ mark {
 
 /* ---------- detail ---------- */
 
-/* The detail title is a document heading, not one of the small uppercase
-   section labels `.panel h2` styles, so it must opt out of those. */
-.detail .panel h2:first-child {
-  margin: 0 0 4px;
-  font-size: 20px;
-  text-transform: none;
-  letter-spacing: normal;
-  color: var(--ink);
-  font-weight: 650;
+.detail h1 {
+  font-size: clamp(24px, 3vw, 32px);
 }
 
 .back {
+  display: inline-flex;
+  align-items: center;
   background: none;
   border: none;
   color: var(--accent);
@@ -405,36 +375,45 @@ mark {
 
 .kv dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The same class on a data table, which .chartwrap scrolls. */
+table.kv {
+  display: table;
+}
+
+table.kv th,
+table.kv td {
+  padding: 2px 16px 2px 0;
 }
 
 .texthead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-bottom: 10px;
 }
 
 .texthead h2 {
-  margin: 0;
-}
-
-.modes.small {
-  margin-left: auto;
+  margin: 0 auto 0 0;
 }
 
 .modes.small button {
   padding: 4px 10px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .fulltext {
   white-space: pre-wrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 16px;
   max-height: 70vh;
   overflow: auto;
@@ -473,11 +452,8 @@ mark {
 .fulltext.markdown h2,
 .fulltext.markdown h3,
 .fulltext.markdown h4 {
-  /* Override the uppercase section-label treatment `.panel h2` applies. */
-  text-transform: none;
-  letter-spacing: normal;
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
   margin: 1.4em 0 0.5em;
   line-height: 1.3;
 }
@@ -495,7 +471,7 @@ mark {
 .fulltext.markdown table {
   border-collapse: collapse;
   margin: 0.9em 0;
-  font-size: 13.5px;
+  font-size: 14px;
   display: block;
   overflow-x: auto;
   max-width: 100%;
@@ -511,7 +487,7 @@ mark {
 
 .fulltext.markdown th {
   background: var(--bg);
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .fulltext.markdown em {
@@ -530,7 +506,8 @@ mark {
 
 .edge {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 0 8px;
   align-items: baseline;
   padding: 4px 0;
   border-bottom: 1px solid var(--line);
@@ -575,14 +552,14 @@ mark {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 8px;
 }
 
 .pdfnav button {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   color: var(--ink);
   cursor: pointer;
   padding: 2px 9px;
@@ -598,7 +575,7 @@ mark {
   width: 5em;
   padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
@@ -658,7 +635,7 @@ mark {
   inset: 0;
   overflow: auto;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--bg);
 }
 
@@ -674,10 +651,10 @@ mark {
 
 .pdfmissing {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 16px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .pdfmissing p {
@@ -686,12 +663,12 @@ mark {
 
 .pdfpane figcaption {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 6px;
 }
 
 .pdfpane code {
-  font-size: 11.5px;
+  font-size: 14px;
   word-break: break-all;
 }
 
@@ -707,7 +684,7 @@ mark {
 
 .pics-note {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin: -4px 0 12px;
 }
 
@@ -720,7 +697,7 @@ mark {
 .pic {
   margin: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 8px;
   max-width: 220px;
 }
@@ -744,8 +721,8 @@ img.cropmissing {
   height: 90px;
   padding: 8px;
   border: 1px dashed var(--line);
-  border-radius: 6px;
-  font-size: 11px;
+  border-radius: 0;
+  font-size: 14px;
   font-style: italic;
   color: var(--muted);
   overflow: hidden;
@@ -753,12 +730,14 @@ img.cropmissing {
 
 .pic figcaption {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .pic .muted {
+  white-space: nowrap;
   color: var(--muted);
   margin-left: auto;
 }
@@ -815,7 +794,7 @@ img.cropmissing {
   border: 0;
   background: none;
   cursor: zoom-in;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .cropbtn:focus-visible {
@@ -826,7 +805,7 @@ img.cropmissing {
 .picorder {
   display: block;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: 14px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -834,6 +813,9 @@ img.cropmissing {
 
 .more {
   display: block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  cursor: pointer;
   margin: 16px auto 0;
   padding: 8px 16px;
 }
@@ -845,13 +827,13 @@ img.cropmissing {
   gap: 14px;
   margin: 18px 0 4px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .pager button {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 0;
   padding: 7px 14px;
   cursor: pointer;
   color: var(--ink);
@@ -863,16 +845,20 @@ img.cropmissing {
 }
 
 .pager button:disabled {
-  opacity: 0.45;
+  color: var(--muted);
+  border-style: dashed;
   cursor: not-allowed;
 }
 
 /* ---------- lightbox ---------- */
 
 .lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -886,7 +872,7 @@ img.cropmissing {
   max-height: 90vh;
   overflow: auto;
   padding: 16px;
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--panel);
   border: 1px solid var(--line);
 }
@@ -911,7 +897,7 @@ img.cropmissing {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .lbtitle {
@@ -927,13 +913,34 @@ img.cropmissing {
   padding: 4px 8px;
 }
 
+.lbclose,
+.lbnav button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.lbclose {
+  min-width: 44px;
+}
+
+.lbnav button {
+  padding: 4px 14px;
+}
+
+.lbnav button:disabled {
+  color: var(--muted);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
 .lbnav {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ---------- charts ---------- */
@@ -942,14 +949,17 @@ img.cropmissing {
   overflow-x: auto;
 }
 
-.chart-title {
-  font-size: 15px;
-  font-weight: 620;
-  margin: 0 0 2px;
+.chartwrap:has(table) {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.panel .chart-title {
+  margin-bottom: 4px;
 }
 
 .chart-note {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   margin: 0 0 12px;
 }
@@ -959,7 +969,7 @@ img.cropmissing {
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 10px;
 }
@@ -985,18 +995,18 @@ img.cropmissing {
 
 .barrow {
   display: grid;
-  grid-template-columns: 130px 1fr max-content;
+  grid-template-columns: minmax(90px, 130px) 1fr max-content;
   align-items: center;
   gap: 10px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 /* display:block is required, not cosmetic: these are <span>s, and an inline
    element ignores width/height, so the fill would collapse to nothing. */
 .bartrack {
   display: block;
-  background: #ececea;
-  border-radius: 4px;
+  background: var(--track);
+  border-radius: 0;
   height: 14px;
   overflow: hidden;
 }
@@ -1004,7 +1014,7 @@ img.cropmissing {
 .barfill {
   display: block;
   height: 100%;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .barval {
@@ -1021,13 +1031,13 @@ img.cropmissing {
 .meter .mlabel {
   display: flex;
   justify-content: space-between;
-  font-size: 13.5px;
+  font-size: 14px;
   margin-bottom: 4px;
 }
 
 .meter .mtrack {
-  background: #ececea;
-  border-radius: 4px;
+  background: var(--track);
+  border-radius: 0;
   height: 10px;
   overflow: hidden;
 }
@@ -1035,30 +1045,30 @@ img.cropmissing {
 .meter .mfill {
   height: 100%;
   background: var(--accent);
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 /* ---------- status ---------- */
 
 .status {
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--accent-soft);
   border: 1px solid var(--accent);
   color: var(--accent);
-  font-size: 13.5px;
+  font-size: 14px;
   margin-bottom: 14px;
 }
 
 .status.err {
-  background: #fdecea;
+  background: var(--error-soft);
   border-color: var(--error);
   color: var(--error);
 }
 
 .progress {
   height: 4px;
-  background: #d6e6f3;
+  background: var(--panel);
   border-radius: 999px;
   overflow: hidden;
   margin-top: 7px;
@@ -1080,10 +1090,14 @@ img.cropmissing {
 @media (max-width: 820px) {
   .main {
     flex-direction: column;
+    gap: 0;
   }
-  .rail {
+  .rail,
+  .content {
     width: 100%;
-    position: static;
+  }
+  .modes {
+    flex-wrap: wrap;
   }
 }
 
@@ -1098,8 +1112,8 @@ img.cropmissing {
 }
 
 .badge.kind-proposed {
-  border-color: #b8860b;
-  color: #8a6608;
+  border-color: var(--skip);
+  color: var(--skip);
 }
 
 /* ---------- agency lineage ---------- */
@@ -1138,9 +1152,9 @@ img.cropmissing {
   max-width: 26ch;
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--panel);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* The agency whose page this is. Solid, so a reader never has to work out which
@@ -1166,7 +1180,7 @@ img.cropmissing {
    comes back. */
 .chain-self {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.35;
 }
 
@@ -1180,7 +1194,7 @@ img.cropmissing {
 }
 
 .chain-verb {
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -1194,7 +1208,7 @@ img.cropmissing {
 }
 
 .chain-cap {
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 7px;
   border-radius: 999px;
   border: 1px dashed var(--line);
@@ -1205,7 +1219,7 @@ img.cropmissing {
 /* An event row is an `.edge` whose second half is three stacked lines, so the
    flex baseline has to give the body the rest of the width. */
 .lineage-body {
-  flex: 1;
+  flex: 1 1 240px;
   min-width: 0;
 }
 
@@ -1224,13 +1238,14 @@ img.cropmissing {
   padding-left: 10px;
   border-left: 2px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* A different mark from the search one. A search hit is what the reader asked
    for; an agency name is something the scan found, and the two must not read as
    the same claim when both are on screen. */
 .mark-agency {
+  color: var(--ink);
   background: var(--accent-soft);
   box-shadow: inset 0 -1px 0 var(--accent);
 }
@@ -1244,12 +1259,9 @@ img.cropmissing {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
-  /* Never wrap the label onto three lines when it shares a row with the ranking
-     toggle -- it is a sentence with a field in the middle of it. */
-  flex: 0 0 auto;
-  white-space: nowrap;
+  flex: 0 1 auto;
 }
 
 /* `.clear` is full-width by default, which is right in the facet rail and wrong
@@ -1264,7 +1276,7 @@ img.cropmissing {
   width: 64px;
   padding: 4px 6px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--panel);
   color: var(--ink);
 }
@@ -1272,6 +1284,7 @@ img.cropmissing {
 .egograph {
   display: block;
   width: 100%;
+  min-width: 760px;
   max-width: 1120px;
   height: auto;
   margin: 0 auto;
@@ -1322,7 +1335,7 @@ img.cropmissing {
 }
 
 .names li {
-  font-size: 13px;
+  font-size: 14px;
   padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -1350,7 +1363,7 @@ img.cropmissing {
   cursor: pointer;
   background: var(--panel);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .picked-off:hover,

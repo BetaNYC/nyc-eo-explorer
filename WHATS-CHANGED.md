@@ -1,11 +1,24 @@
 # What's changed
 
-This page lists the changes to the NYC Executive Orders explorer that a reader would notice: new tabs and tools, fixes, and corrections when we published something wrong. Newest first. The orders themselves come from BetaNYC's executive orders corpus, which is still being checked and filled in, so routine updates to the orders are not listed here.
+This page lists the changes to the NYC Executive Orders explorer that a reader would notice: new tabs and tools, fixes, and corrections when we published something wrong. Newest first. The orders themselves come from BetaNYC's executive orders corpus, which is still being checked and filled in, so this page lists an update to the orders when many of them change at once. Smaller updates are not listed; the front page shows the date of the newest order and the day the data was built.
 
 - **History begins:** 2026-08-18, the day the explorer went live. Corrections made before this date may be missing.
-- **Data refresh:** whenever the site is rebuilt, from the latest copy of the corpus. There is no fixed schedule.
+- **Data refresh:** the site checks the corpus every six hours and rebuilds when it has changed.
 
 To report a bug in this site or ask for a new feature, open an issue at https://github.com/BetaNYC/nyc-eo-explorer/issues.
+
+## 2027-01-01: New look, a dark version, and dates that show how new the data is
+
+- **Tags:** Site, Data
+- **What changed:** The explorer now looks like BetaNYC's other sites, and follows your device's light or dark setting. The front page shows the date of the newest order and the day the data was built. The site now rebuilds itself when the corpus changes. On a phone, the filters start folded so the orders come first. Every old link still opens the same order.
+- **More detail:** [The request](https://github.com/BetaNYC/nyc-eo-explorer/issues/3)
+
+## 2026-12-05: The text of 680 scanned orders was read again
+
+- **Tags:** Data
+- **What changed:** We replaced the text of 680 orders from 1978 to 2026 with a new computer reading of the scans. The new reading also found signing dates for 40 orders and titles for 38 that had none, and replaced the titles of 21 more.
+- **Who it affects:** Anyone who searched the text of these orders. A search may now find orders it missed before.
+- **More detail:** [The change to the corpus](https://github.com/BetaNYC/nyc-executive-orders/commit/faacb72d)
 
 ## 2026-12-05: Orders before 1974 now show which orders they revoke or amend
 

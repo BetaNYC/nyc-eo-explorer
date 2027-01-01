@@ -274,8 +274,21 @@ d("generated SQL against real DuckDB + real Parquet", () => {
     const [noText] = await run(
       `SELECT count(*) AS n FROM eo_meta WHERE text_quality = 'no-text'`
     );
-    expect(Number(noText.n)).toBeGreaterThan(0);
+    // Can be zero: upstream has since recovered text for every order.
     expect(Number(cov.with_text)).toBe(total - Number(noText.n));
+  });
+
+  it("names the newest order for the front page, never one dated in the future", async () => {
+    const [row] = await run(
+      `SELECT strftime(max(date_signed), '%Y-%m-%d') AS d FROM eo_meta
+       WHERE date_signed <= current_date`
+    );
+    expect(MANIFEST.newest_order.date_signed).toBe(row.d);
+    const [order] = await run(
+      `SELECT strftime(date_signed, '%Y-%m-%d') AS d FROM eo_meta WHERE eo_id = ?`,
+      [MANIFEST.newest_order.eo_id]
+    );
+    expect(order.d).toBe(row.d);
   });
 
   it("char_count is never zero, which is why coverage must test text_quality", async () => {
@@ -296,8 +309,11 @@ d("generated SQL against real DuckDB + real Parquet", () => {
   it("reads a LIST column back as an array", async () => {
     // VARCHAR[] round-tripping through Parquet is the kind of thing that
     // silently becomes a string in a lesser pipeline.
-    const rows = await run(`SELECT supersedes FROM eo_meta WHERE len(supersedes) > 0 LIMIT 1`);
-    expect(Array.isArray(rows[0].supersedes.items ?? rows[0].supersedes)).toBe(true);
+    // source_pages, because upstream no longer fills `supersedes` on the record.
+    const rows = await run(
+      `SELECT source_pages FROM eo_meta WHERE len(source_pages) > 0 LIMIT 1`
+    );
+    expect(Array.isArray(rows[0].source_pages.items ?? rows[0].source_pages)).toBe(true);
   });
 
   it("kept `number` as text, including the zero-padded form", async () => {
@@ -1014,7 +1030,6 @@ d("generated SQL against real DuckDB + real Parquet", () => {
       expect(Number(stats.none)).toBe(Number(zero.n));
       // The no-text share is a subset of the 0 column, never the whole story and
       // never larger than it.
-      expect(Number(stats.none_no_text)).toBeGreaterThan(0);
       expect(Number(stats.none_no_text)).toBeLessThanOrEqual(Number(stats.none));
 
       const [{ most }] = await run(`SELECT max(agencies) AS most FROM eo_agencies`);
@@ -1170,12 +1185,14 @@ d("generated SQL against real DuckDB + real Parquet", () => {
       // Correction". A box labelled with the raw spelling would not match the
       // page it links to.
       const rows = await run(`
-        SELECT v.to_id FROM agency_events v
+        SELECT v.to_id, v.to_name FROM agency_events v
         JOIN entities e ON e.entity_id = v.to_id
         WHERE v.to_id IS NOT NULL AND v.to_name <> e.display_name LIMIT 1`);
       if (rows.length === 0) return; // every spelling happens to match today
       const events = await run(...two(buildEntityEventsQuery(rows[0].to_id)));
-      const hit = events.find((e) => e.to_id === rows[0].to_id);
+      const hit = events.find(
+        (e) => e.to_id === rows[0].to_id && e.to_name === rows[0].to_name
+      );
       expect(hit.to_display_name).toBeTruthy();
       expect(hit.to_display_name).not.toBe(hit.to_name);
     });

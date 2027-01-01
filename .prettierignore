@@ -2,3 +2,8 @@ dist/
 public/data/
 package-lock.json
 coverage/
+# Copied unchanged from other BetaNYC repos; see public/betanyc/README.md.
+public/betanyc/fonts.css
+public/betanyc/nav.js
+public/betanyc/nysds/
+public/whats-changed.html

@@ -1,0 +1,35 @@
+name: checks
+
+# Lint, build and every test, on pull requests. deploy.yml runs its tests before
+# the data exists, so the SQL tests skip themselves there; here the data is
+# built first and they run.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      EO_CORPUS_DIR: ${{ github.workspace }}/nyc-executive-orders/corpus
+      EO_PICS_DIR: ${{ github.workspace }}/nyc-executive-orders/vlm-pics-web
+      EO_REPO_DIR: ${{ github.workspace }}/nyc-executive-orders
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BetaNYC/nyc-executive-orders
+          path: nyc-executive-orders
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - run: npm run lint -- --ignore-pattern nyc-executive-orders
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_BASE: /nyc-eo-explorer/
